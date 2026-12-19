@@ -1,0 +1,36 @@
+# Edge server: HTTPS for every store address.
+#  - platform apps use normal certificates,
+#  - tenant subdomains and customer domains get certificates on first visit,
+#    but only for names the API says are real (see /v1/internal/tls/allow).
+{
+	email {$ACME_EMAIL}
+	on_demand_tls {
+		ask http://api:4000/v1/internal/tls/allow?key={$INTERNAL_API_KEY}
+	}
+}
+
+api.{$PLATFORM_ROOT_DOMAIN} {
+	reverse_proxy api:4000
+}
+
+vendor.{$PLATFORM_ROOT_DOMAIN} {
+	reverse_proxy vendor:3001
+}
+
+builder.{$PLATFORM_ROOT_DOMAIN} {
+	reverse_proxy builder:3004
+}
+
+# every other name: a store
+https:// {
+	tls {
+		on_demand
+	}
+	encode zstd gzip
+	reverse_proxy storefront:3005 {
+		header_up Host {host}
+		header_up X-Forwarded-Proto {scheme}
+	}
+}
+
+# plain HTTP is redirected to HTTPS by Caddy automatically

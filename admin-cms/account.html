@@ -1,0 +1,18 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>My account · Storeway</title><style>*{box-sizing:border-box}body{font:16px system-ui;background:#0b3b2b;display:grid;place-items:center;min-height:100vh;margin:0}.c{background:#fff;padding:28px;border-radius:20px;width:min(360px,88vw);display:grid;gap:14px}h1{margin:0;font-size:22px;color:#0b3b2b}form{display:grid;gap:14px}[hidden]{display:none!important}input,button,a.b{font:inherit;padding:13px;border-radius:12px;border:1px solid #dce5e0;text-align:center}input{text-align:left}button,a.b{background:#17a34a;color:#fff;border:0;font-weight:600;text-decoration:none;cursor:pointer}a.b.l,button.l{background:#e1f3e8;color:#17633a}p{margin:0;color:#54665d;font-size:14px}.e{color:#c62828}</style>
+<div class="c">
+ <div id="out" hidden style="display:grid;gap:14px"><h1 id="t">Customer sign in</h1>
+  <form id="f"><input id="name" placeholder="Your name" maxlength="80" hidden><input id="email" type="email" placeholder="Email" autocomplete="username" required><input id="pw" type="password" placeholder="Password" required><p class="e" id="err"></p><button id="go">Sign in</button></form>
+  <button class="l" id="swap" type="button">New here? Create an account</button></div>
+ <div id="in" hidden style="display:grid;gap:14px"><h1>My account</h1><p id="who"></p><button id="bye">Sign out</button></div>
+</div>
+<script>
+const $=id=>document.getElementById(id);let reg=false;
+const call=(p,b)=>fetch('/api/v1/auth/'+p,{method:'POST',credentials:'same-origin',headers:{'content-type':'application/json'},body:b?JSON.stringify(b):undefined});
+const read=async r=>{const j=await r.json();return j.data??j};
+function show(u){$('in').hidden=!u;$('out').hidden=!!u;if(u)$('who').textContent=(u.name?u.name+' · ':'')+u.email}
+call('refresh').then(async r=>show(r.ok?(await read(r)).user:null)).catch(()=>show(null));
+$('swap').onclick=()=>{reg=!reg;$('name').hidden=!reg;$('t').textContent=reg?'Create your account':'Customer sign in';$('go').textContent=reg?'Create account':'Sign in';$('swap').textContent=reg?'I already have an account':'New here? Create an account';$('err').textContent=''};
+$('f').onsubmit=async e=>{e.preventDefault();$('err').textContent='';const b={email:$('email').value,password:$('pw').value};if(reg&&$('name').value)b.name=$('name').value;
+ try{const r=await call(reg?'register':'login',b);if(r.ok)return show((await read(r)).user);let j={};try{j=await r.json()}catch{}$('err').textContent=(j.errors&&j.errors[0])||j.message||'Could not sign in (error '+r.status+')'}catch{$('err').textContent='No connection. Try again.'}};
+$('bye').onclick=async()=>{await call('logout');show(null)};
+</script>

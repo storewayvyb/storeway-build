@@ -1,0 +1,121 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Landing Page · Storeway admin</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font:16px/1.5 "Open Sans",system-ui,sans-serif;color:#10261d;background:linear-gradient(160deg,#cfeedd,#f4fbf7 40%,#e3f3f5) fixed;min-height:100vh}
+aside{position:fixed;z-index:5;top:0;bottom:0;left:0;width:272px;background:linear-gradient(#0b3b2b,#0f573a);padding:24px 26px;overflow:auto;transition:transform .25s}
+.brand{background:#030b1c;border-radius:4px;min-height:74px;display:grid;place-items:center;color:#fff;font-weight:800;letter-spacing:2px;margin-bottom:28px}.brand img{max-width:90%;max-height:58px;background:#fff;border-radius:6px;padding:4px}
+.cap{color:#7f9aa0;font-size:12px;font-weight:700;letter-spacing:1px;margin:18px 6px 10px}
+aside a{display:block;color:#fff;text-decoration:none;padding:12px 16px;border-radius:14px;margin:4px 0}aside a.on{background:linear-gradient(90deg,#17a34a,#22c55e);box-shadow:0 6px 18px #22c55e40}aside a.sub{padding-left:44px}
+main{margin-left:272px;padding:18px;max-width:1100px}
+#burger{display:none;background:#fff;border:1px solid #e1e9e4;border-radius:10px;font-size:22px;padding:6px 14px}
+h1{margin:12px 0 0;font-size:30px}.crumb{color:#6c8177;font-size:14px;margin-bottom:22px}
+.cols{display:grid;gap:20px;grid-template-columns:300px 1fr;align-items:start}
+.card{background:#f5fcf8;border:1px solid #bfe8cf;border-radius:22px;padding:14px}
+#list{display:grid;background:#fff;border-radius:16px;overflow:hidden}#list button{font:inherit;text-align:left;background:#fff;border:0;color:#44534c;padding:17px 24px;display:flex;justify-content:space-between;cursor:pointer}#list button.on{background:#27533d;color:#fff}
+.form{padding:0;overflow:hidden}.form h2{font-size:19px;font-weight:500;margin:0;padding:16px 24px;border-bottom:1px solid #e2eee7;border-left:4px solid #27533d}
+#fields{padding:20px 24px;display:grid;gap:18px}
+label{display:grid;gap:8px;font-weight:600;font-size:15px}label small,.hint{font-weight:400;color:#6c8177;font-size:13px}
+input[type=text],textarea,select{font:inherit;font-weight:400;width:100%;background:#fbfefc;border:1px solid #e1ece6;border-radius:14px;padding:13px 18px;color:inherit;outline:none}input:focus,textarea:focus{border-color:#22c55e}textarea{resize:vertical;min-height:96px}
+fieldset{border:1px solid #dcebe2;border-radius:16px;padding:12px 14px;display:grid;gap:14px;min-width:0}legend{font-weight:700;font-size:14px;padding:0 6px}
+.btn{font:inherit;font-weight:600;border:0;border-radius:12px;padding:12px 26px;background:#27533d;color:#fff;cursor:pointer}.btn.save{background:linear-gradient(90deg,#17a34a,#22c55e);padding:14px 34px}.btn.del{background:#fde4e6;color:#c4202f;padding:8px 16px}.btn.add{background:#e1f3e8;color:#17633a}.btn:disabled{opacity:.5}
+.up{display:grid;gap:10px;justify-items:center;text-align:center}.up b{justify-self:start}.up video,.up img{max-width:100%;max-height:210px;border-radius:14px;background:#000}.up img{background:#fff}.row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.foot{border-top:1px solid #e2eee7;padding:20px 24px;display:flex;justify-content:flex-end}
+#toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);padding:12px 20px;border-radius:14px;color:#fff;background:#17633a;width:max-content;max-width:90vw;display:none;z-index:9}#toast.bad{background:#b42330}
+@media(max-width:900px){aside{transform:translateX(-100%)}body.menu aside{transform:none;box-shadow:0 0 0 100vw #0006}main{margin:0;padding:14px}#burger{display:inline-block}.cols{grid-template-columns:minmax(0,1fr)}#fields{padding:18px 16px}}
+aside,#burger,h1,.crumb{display:none!important}
+html,body{background:transparent!important;min-height:0}main{margin:0!important;padding:4px 2px 24px!important;max-width:none}
+[data-theme=dark] body{color:#eafbf1}
+[data-theme=dark] .card{background:rgba(255,255,255,.065);border-color:rgba(255,255,255,.14)}
+[data-theme=dark] #list,[data-theme=dark] #list button{background:rgba(255,255,255,.04);color:#cfe6d9}
+[data-theme=dark] #list button.on{background:linear-gradient(90deg,#1fa866,#2ecc7a);color:#fff}
+[data-theme=dark] input[type=text],[data-theme=dark] textarea,[data-theme=dark] select{background:rgba(255,255,255,.07);border-color:rgba(255,255,255,.14)}
+[data-theme=dark] option{background:#0a3320}
+[data-theme=dark] fieldset,[data-theme=dark] .form h2,[data-theme=dark] .foot{border-color:rgba(255,255,255,.13)}
+[data-theme=dark] .form h2{border-left-color:#2ee87d}
+[data-theme=dark] label small,[data-theme=dark] .hint{color:#9cc3ad}
+</style><script>
+(function(){try{var P=parent.document.documentElement,f=function(){document.documentElement.dataset.theme=P.dataset.theme||'light'};f();new MutationObserver(f).observe(P,{attributes:true,attributeFilter:['data-theme']})}catch(e){}})();
+</script></head><body>
+<aside>
+ <div class="brand" id="brand">STOREWAY</div>
+ <div class="cap">APPS &amp; MODULES</div>
+ <a href="/admin/overview">Dashboard</a><a href="/admin/merchants">Stores</a><a href="/admin/customers">Users</a><a href="/admin/subscriptions">Subscriptions</a><a href="/admin/payments">Payments</a>
+ <a class="on">CMS</a><a class="sub" href="/admin/cms">Landing Page</a>
+ <div class="cap">ACCOUNT</div><a href="/admin/platform-settings">Settings</a><a href="/admin/logout">Log out</a>
+</aside>
+<main>
+ <button id="burger" aria-label="Menu">☰</button>
+ <h1>Landing Page</h1><div class="crumb">Home &nbsp;›&nbsp; Landing Page</div>
+ <div class="cols">
+  <div class="card"><label style="margin-bottom:12px">Page<select id="page"><option value="home">Home page</option><option value="why-storeway">Why Storeway</option><option value="pricing">Pricing page</option><option value="switch">Switch page</option><option value="site">Top Bar, Menus and SEO</option></select></label><div id="list"></div><div id="adders" class="row" style="margin-top:12px"></div></div>
+  <div class="card form"><h2 id="title">Loading…</h2><div id="fields"></div><div class="foot"><button class="btn save" id="save" disabled>Save Changes</button></div></div>
+ </div>
+</main><div id="toast"></div>
+<script>
+const $=s=>document.querySelector(s);
+function el(t,p={},...k){const e=Object.assign(document.createElement(t),p);e.append(...k.filter(x=>x!=null&&x!==false));return e}
+let slug='home',sections=[],sel=0,dirty=false,media={},tt;
+function toast(m,bad){const t=$('#toast');t.textContent=m;t.className=bad?'bad':'';t.style.display='block';clearTimeout(tt);tt=setTimeout(()=>t.style.display='none',6000)}
+const NAMES={hero:'Home',rail:'Showcase Sections',tiles:'Features',split:'Discover',features:'Features',stats:'Numbers',steps:'How it works',plans:'Pricing Plan',faq:'FAQ',cta:'Join Us',testimonials:'Testimonials',screenshots:'Screenshots',topbar:'Top Bar',menu:'Menus',seo:'SEO'};
+const NEW={testimonials:{type:'testimonials',title:'What our sellers say',items:[{quote:'',name:'',role:'',image:''}]},screenshots:{type:'screenshots',title:'See Storeway in action',items:[{image:'',caption:''}]}};
+const LABELS={trusted:'Trusted by (e.g. 2,000, leave empty to hide)',enabled:'Show on website',description:'Description',quote:'What they said',kicker:'Offer Text',title:'Heading',words:'Rotating words',text:'Description',button:'Primary Button',secondary:'Secondary Button',cta:'Button',label:'Text',href:'Link',chips:'Highlights',items:'Items',image:'Image link',anchor:'Section ID',bullets:'Bullet points',hot:'Most popular',reverse:'Image on the right',q:'Question',a:'Answer'};
+const nice=k=>LABELS[k]||k[0].toUpperCase()+k.slice(1);
+function blank(v){if(Array.isArray(v))return[];if(v&&typeof v=='object')return Object.fromEntries(Object.entries(v).map(([k,x])=>[k,blank(x)]));return typeof v=='boolean'?false:''}
+function touch(){dirty=true}
+function field(o,k){const v=o[k],name=Array.isArray(o)?'Item '+(+k+1):nice(k);
+ if(Array.isArray(v)){const f=el('fieldset',{},el('legend',{textContent:name}));
+  v.forEach((_,i)=>f.append(field(v,i),el('div',{},el('button',{className:'btn del',textContent:'Remove',onclick(){if(!confirm('Remove this item?'))return;v.splice(i,1);touch();draw()}}))));
+  f.append(el('div',{},el('button',{className:'btn add',textContent:'+ Add',onclick(){v.push(v.length?blank(v[0]):'');touch();draw()}})));return f}
+ if(v&&typeof v=='object'){const f=el('fieldset',{},el('legend',{textContent:name}));Object.keys(v).forEach(x=>f.append(field(v,x)));return f}
+ if(typeof v=='boolean')return el('label',{},el('span',{},el('input',{type:'checkbox',checked:v,onchange(e){o[k]=e.target.checked;touch()}}),' '+name));
+ if(k=='image'){const inp=el('input',{type:'file',accept:'image/jpeg,image/png,image/webp',hidden:true}),b=el('button',{type:'button',className:'btn',textContent:v?'Change image':'⬆  Choose image',onclick(){inp.click()}});
+  inp.onchange=async()=>{const f=inp.files[0];if(!f)return;b.disabled=true;b.textContent='Uploading…';try{const r=await fetch('/admin/_cms/image',{method:'POST',headers:{'content-type':'application/octet-stream'},body:f}),j=await r.json().catch(()=>({}));if(!r.ok)throw Error(j.error||'Upload failed (error '+r.status+')');o[k]=j.url;touch();toast('Image uploaded. Tap Save Changes.')}catch(e){toast(e.message,1)}draw()};
+  return el('div',{className:'up'},el('b',{textContent:'Image'}),v&&el('img',{src:v,alt:''}),el('div',{className:'row'},b,v&&el('button',{type:'button',className:'btn del',textContent:'Remove',onclick(){o[k]='';touch();draw()}})),inp)}
+ const long=(k=='text'||k=='a'||k=='quote'||k=='description');
+ const i=el(long?'textarea':'input',{value:v??'',oninput(e){o[k]=e.target.value;touch()}});if(!long)i.type='text';
+ return el('label',{},name,i,k=='href'&&el('small',{textContent:'{signup} sends people to the sign-up page'}))}
+function uploader(kind,title,accept,hint){
+ const w=el('div',{className:'up'},el('b',{textContent:title}));
+ if(media[kind]&&kind!='login'){const src={video:'/media/hero',poster:'/media/hero?poster=1',logo:'/media/logo.png',login:'/media/login.'+(media.loginExt||'jpg')}[kind],t=(src.includes('?')?'&':'?')+'t='+Date.now();
+  w.append(kind=='video'?el('video',{src:src+t,controls:true,muted:true,playsInline:true}):el('img',{src:src+t,alt:title}))}
+ const inp=el('input',{type:'file',accept,hidden:true}),b=el('button',{className:'btn',textContent:'⬆  Choose File Here',onclick(){inp.click()}});
+ inp.onchange=async()=>{let f=inp.files[0];if(!f)return;b.disabled=true;
+  try{if(kind=='logo'&&f.type!='image/png')f=await toPng(f);await upload(kind,f,p=>b.textContent='Uploading '+p+'%');media[kind]=true;toast(title+' uploaded');draw()}
+  catch(e){toast(e.message,1);b.disabled=false;b.textContent='⬆  Choose File Here';inp.value=''}};
+ w.append(el('div',{className:'row'},b,media[kind]&&el('button',{className:'btn del',textContent:'Remove',async onclick(){if(!confirm('Remove this file?'))return;const r=await fetch('/admin/_cms/media/'+kind,{method:'DELETE'});if(r.ok){media[kind]=false;draw();toast('Removed')}else toast('Could not remove ('+r.status+')',1)}})),inp,el('div',{className:'hint',textContent:hint}));return w}
+function upload(kind,f,prog){return new Promise((ok,no)=>{const x=new XMLHttpRequest();x.open('POST','/admin/_cms/media/'+kind);x.setRequestHeader('content-type','application/octet-stream');
+ x.upload.onprogress=e=>e.lengthComputable&&prog(Math.round(e.loaded/e.total*100));
+ x.onload=()=>{if(x.status==200)return ok();let m='';try{m=JSON.parse(x.responseText).error}catch{}no(Error(m||'Upload failed (error '+x.status+')'))};
+ x.onerror=()=>no(Error('Upload failed: the connection dropped. Try again.'));x.send(f)})}
+async function toPng(f){const b=await createImageBitmap(f),c=el('canvas',{width:b.width,height:b.height});c.getContext('2d').drawImage(b,0,0);return new Promise(r=>c.toBlob(r,'image/png'))}
+function slots(){const out=[];sections.forEach(s=>{if(s.type=='rail')(s.items||[]).forEach(x=>out.push([x,'Store: '+(x.name||'unnamed')]));
+ else if(s.type=='tiles')(s.items||[]).forEach(x=>out.push([x,x.title||'Card']));else if(s.type=='split')out.push([s,s.title||'Banner'])});return out}
+function drawImages(){const F=$('#fields');F.replaceChildren(el('div',{className:'hint',textContent:'Upload your own picture for each card, then tap Save Changes. Best size: 1200 x 900. A card with no picture keeps the default drawing.'}));
+ $('#title').textContent='Images';slots().forEach(([o,n])=>{if(o.image===undefined)o.image='';const f=el('fieldset',{},el('legend',{textContent:n}),field(o,'image'));F.append(f)})}
+function draw(){const L=$('#list');L.replaceChildren(...(slots().length?[el('button',{className:sel==-1?'on':'',onclick(){sel=-1;draw();if(innerWidth<900)$('.form').scrollIntoView({behavior:'smooth'})}},el('span',{textContent:'🖼  Images (stores, dashboard, banners)'}),el('span',{textContent:'›'}))]:[]),...sections.map((s,i)=>el('button',{className:i==sel?'on':'',onclick(){sel=i;draw();if(innerWidth<900)$('.form').scrollIntoView({behavior:'smooth'})}},el('span',{textContent:(NAMES[s.type]||s.type)+(sections.filter(x=>x.type==s.type).length>1?' '+sections.slice(0,i+1).filter(x=>x.type==s.type).length:'')}),el('span',{textContent:'›'}))));
+ $('#adders').replaceChildren(...(slug=='site'?[]:Object.keys(NEW).filter(t=>!sections.some(x=>x.type==t)).map(t=>el('button',{className:'btn add',textContent:'+ Add '+NAMES[t],onclick(){sections.push(structuredClone(NEW[t]));sel=sections.length-1;touch();draw()}}))));
+ if(sel==-1)return drawImages();
+ const s=sections[sel],F=$('#fields');F.replaceChildren();if(!s)return;
+ $('#title').textContent=(NAMES[s.type]||s.type)+' Section';
+ if(s.type=='hero'&&slug=='home'){
+  for(const k of ['kicker','title','words','trusted','text','button','secondary','chips']){if(s[k]===undefined)s[k]=k=='words'||k=='chips'?[]:k=='button'||k=='secondary'?{label:'',href:''}:'';F.append(field(s,k))}
+  F.append(uploader('video','Background video','video/mp4,video/webm','MP4 or WebM, up to 50 MB (10-15 seconds, no sound, loops). Uploads save immediately.'));
+  if(s.video===undefined)s.video='';
+  F.append(el('label',{},'Or Video URL',el('input',{type:'text',value:s.video,oninput(e){s.video=e.target.value;touch()}}),el('small',{textContent:'Direct link to an MP4/WebM file (YouTube links will not play). An uploaded video takes priority.'})));
+  F.append(uploader('poster','Banner','image/jpeg,image/png,image/webp','Shown while the video loads.'));
+  F.append(uploader('logo','Site Logo','image/*','Shown in the website menu.'));
+  F.append(uploader('login','Login page photo','image/jpeg,image/png,image/webp','The picture behind "Run every sale from one place" on the login page.'));
+ }else Object.keys(s).filter(k=>k!='type').forEach(k=>F.append(field(s,k)));
+}
+async function load(){$('#save').disabled=true;$('#title').textContent='Loading…';$('#list').replaceChildren();$('#fields').replaceChildren();
+ try{const r=await fetch('/admin/_cms/pages/'+slug);if(!r.ok)throw Error('Could not load this page (error '+r.status+'). Is the API running?');
+  const j=await r.json();sections=(j.data??j).sections;if(slug=='home')sections=sections.filter(x=>x.type!='plans');sel=0;dirty=false;$('#save').disabled=false;draw()}
+ catch(e){$('#title').textContent='Could not load';toast(e.message,1)}}
+$('#save').onclick=async()=>{const b=$('#save');b.disabled=true;
+ try{const r=await fetch('/admin/_cms/pages/'+slug,{method:'PUT',headers:{'content-type':'application/json'},body:JSON.stringify({sections})});
+  if(!r.ok)throw Error(r.status==403?'Not saved: INTERNAL_API_KEY is missing or the app needs a restart.':'Not saved (error '+r.status+')');
+  dirty=false;toast('Saved. Refresh your website to see it.')}catch(e){toast(e.message,1)}b.disabled=false};
+$('#page').onchange=e=>{if(dirty&&!confirm('Discard unsaved changes?')){e.target.value=slug;return}slug=e.target.value;load()};
+$('#burger').onclick=e=>{e.stopPropagation();document.body.classList.toggle('menu')};document.onclick=e=>{if(!e.target.closest('aside'))document.body.classList.remove('menu')};
+onbeforeunload=e=>{if(dirty)e.preventDefault()};
+fetch('/admin/_cms/status').then(r=>r.json()).then(m=>{media=m;if(m.logo)$('#brand').replaceChildren(el('img',{src:'/media/logo.png',alt:'Storeway'}))}).finally(load);
+</script></body></html>

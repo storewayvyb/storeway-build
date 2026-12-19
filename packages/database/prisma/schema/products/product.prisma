@@ -1,0 +1,83 @@
+model Product {
+  id          String              @id @default(uuid())
+  storeId     String
+  title       String
+  handle      String
+  description String?
+  status      String              @default("draft") // draft | active | archived
+  vendor      String?
+  tags        Json        @default("[]")
+  options     Json                @default("[]") // [{ name, values: [] }]
+  createdAt   DateTime            @default(now())
+  updatedAt   DateTime            @updatedAt
+  store       Store               @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  variants    ProductVariant[]
+  images      ProductImage[]
+  collections CollectionProduct[]
+
+  @@unique([storeId, handle])
+  @@index([storeId, status])
+}
+
+// Prices are whole minor units (kobo, cents). The store's currency applies to every variant.
+// storeId is copied from the product on create; services always derive it from the parent.
+model ProductVariant {
+  id                  String           @id @default(uuid())
+  productId           String
+  storeId             String
+  sku                 String?
+  title               String
+  optionValues        Json             @default("{}")
+  priceMinor          Int
+  compareAtPriceMinor Int?
+  weightGrams         Int?
+  barcode             String?
+  trackInventory      Boolean          @default(true)
+  allowBackorder      Boolean          @default(false)
+  position            Int              @default(0)
+  createdAt           DateTime         @default(now())
+  updatedAt           DateTime         @updatedAt
+  product             Product          @relation(fields: [productId], references: [id], onDelete: Cascade)
+  levels              InventoryLevel[]
+
+  @@unique([storeId, sku])
+  @@index([productId])
+}
+
+model ProductImage {
+  id        String  @id @default(uuid())
+  productId String
+  storeId   String
+  url       String
+  alt       String  @default("")
+  position  Int     @default(0)
+  product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@index([productId])
+}
+
+model Collection {
+  id          String              @id @default(uuid())
+  storeId     String
+  title       String
+  handle      String
+  description String?
+  published   Boolean             @default(false)
+  createdAt   DateTime            @default(now())
+  updatedAt   DateTime            @updatedAt
+  store       Store               @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  products    CollectionProduct[]
+
+  @@unique([storeId, handle])
+}
+
+model CollectionProduct {
+  collectionId String
+  productId    String
+  position     Int        @default(0)
+  collection   Collection @relation(fields: [collectionId], references: [id], onDelete: Cascade)
+  product      Product    @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@id([collectionId, productId])
+  @@index([productId])
+}

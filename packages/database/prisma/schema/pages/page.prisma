@@ -1,0 +1,28 @@
+// A page's draft never touches the live storefront; publishing creates an immutable PageVersion.
+model Page {
+  id                 String        @id @default(uuid())
+  storeId            String
+  handle             String
+  title              String
+  type               String // home | product | collection | cart | search | blog | custom
+  draft              Json
+  publishedVersionId String?
+  createdAt          DateTime      @default(now())
+  updatedAt          DateTime      @updatedAt
+  store              Store         @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  versions           PageVersion[]
+
+  @@unique([storeId, handle])
+}
+
+model PageVersion {
+  id         String   @id @default(uuid())
+  pageId     String
+  number     Int
+  document   Json
+  createdById String?
+  createdAt  DateTime @default(now())
+  page       Page     @relation(fields: [pageId], references: [id], onDelete: Cascade)
+
+  @@unique([pageId, number])
+}

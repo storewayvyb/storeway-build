@@ -1,0 +1,63 @@
+model Location {
+  id        String           @id @default(uuid())
+  storeId   String
+  name      String
+  isDefault Boolean          @default(false)
+  active    Boolean          @default(true)
+  createdAt DateTime         @default(now())
+  store     Store            @relation(fields: [storeId], references: [id], onDelete: Cascade, onUpdate: Restrict)
+  levels    InventoryLevel[]
+
+  @@index([storeId])
+}
+
+// onHand may go below zero only through backorders. reserved is never negative (see sql/constraints.sql).
+model InventoryLevel {
+  id         String         @id @default(uuid())
+  storeId    String
+  variantId  String
+  locationId String
+  onHand     Int            @default(0)
+  reserved   Int            @default(0)
+  updatedAt  DateTime       @updatedAt
+  variant    ProductVariant @relation(fields: [variantId], references: [id], onDelete: Cascade)
+  location   Location       @relation(fields: [locationId], references: [id])
+
+  @@unique([variantId, locationId])
+  @@index([storeId])
+}
+
+// Append-only history of every stock change. Never updated or deleted by the app.
+model InventoryMovement {
+  id             String   @id @default(uuid())
+  storeId        String
+  variantId      String
+  locationId     String
+  delta          Int
+  onHandAfter    Int
+  reason         String // received | adjustment | damaged | returned | correction | sold
+  reference      String?
+  note           String?
+  actorId        String?
+  idempotencyKey String?
+  createdAt      DateTime @default(now())
+
+  @@unique([storeId, idempotencyKey])
+  @@index([variantId, createdAt])
+  @@index([storeId, createdAt])
+}
+
+model InventoryReservation {
+  id         String   @id @default(uuid())
+  storeId    String
+  variantId  String
+  locationId String
+  quantity   Int
+  status     String   @default("active") // active | committed | released | expired
+  reference  String // cart or order id
+  expiresAt  DateTime
+  createdAt  DateTime @default(now())
+
+  @@index([storeId, status, expiresAt])
+  @@index([reference])
+}

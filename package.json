@@ -1,0 +1,39 @@
+{
+  "name": "storeway",
+  "private": true,
+  "packageManager": "npm@10.9.2",
+  "workspaces": ["apps/*", "packages/*", "tools/*"],
+  "engines": { "node": ">=20.11" },
+  "scripts": {
+    "dev": "turbo run dev --parallel",
+    "build": "turbo run build",
+    "lint": "turbo run lint",
+    "typecheck": "turbo run typecheck",
+    "test": "turbo run test",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "db:generate": "npm run generate -w @storeway/database",
+    "db:migrate": "npm run migrate:dev -w @storeway/database",
+    "db:migrate:deploy": "npm run migrate:deploy -w @storeway/database",
+    "db:seed": "npm run seed -w @storeway/database",
+    "infra:up": "docker compose up -d",
+    "infra:down": "docker compose down",
+    "build:shared": "bash tools/deploy/build-shared-hosting.sh",
+    "start:shared": "node server.js",
+    "package:hosting": "bash tools/deploy/package-for-hosting.sh",
+    "changeset": "changeset",
+    "prepare": "husky"
+  },
+  "devDependencies": {
+    "@changesets/cli": "^2.27.10",
+    "@commitlint/cli": "^19.6.0",
+    "@commitlint/config-conventional": "^19.6.0",
+    "@eslint/js": "^9.16.0",
+    "eslint": "^9.16.0",
+    "husky": "^9.1.7",
+    "prettier": "^3.4.2",
+    "turbo": "^2.3.3",
+    "typescript": "^5.7.2",
+    "typescript-eslint": "^8.18.0"
+  }
+}

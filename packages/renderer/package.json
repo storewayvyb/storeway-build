@@ -1,0 +1,8 @@
+{
+  "name": "@storeway/renderer", "version": "0.0.0", "private": true,
+  "main": "./dist/index.js", "types": "./dist/index.d.ts",
+  "scripts": { "build": "tsc -p tsconfig.json", "typecheck": "tsc -p tsconfig.json --noEmit", "lint": "eslint src", "test": "vitest run --passWithNoTests" },
+  "dependencies": { "@storeway/builder-sdk": "*" },
+  "peerDependencies": { "react": "^19.0.0" },
+  "devDependencies": { "@types/react": "^19.0.0", "react": "^19.0.0", "typescript": "^5.7.2", "vitest": "^2.1.8" }
+}

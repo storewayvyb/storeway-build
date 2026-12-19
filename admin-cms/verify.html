@@ -1,0 +1,73 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=5,user-scalable=yes,viewport-fit=cover"><title>Verify your email · Storeway</title>
+<style>
+*{box-sizing:border-box}[hidden]{display:none!important}
+:root{--bg:#f3faf5;--bg2:#dff1e6;--card:#fff;--bd:rgba(11,58,34,.13);--tx:#0b2a1a;--mut:#5c6f66;--g:#0f9d58}
+:root[data-theme=dark]{--bg:#04150d;--bg2:#0b3d24;--card:#0d2a1c;--bd:rgba(255,255,255,.14);--tx:#eafbf1;--mut:#9db8aa}
+body{margin:0;min-height:100vh;min-height:100dvh;display:grid;place-items:center;padding:24px;background:linear-gradient(160deg,var(--bg),var(--bg2));color:var(--tx);font:17px/1.5 "Figtree",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.c{width:min(460px,100%);background:var(--card);border:1px solid var(--bd);border-radius:32px;padding:38px 32px;text-align:center;box-shadow:0 24px 60px rgba(11,58,34,.16)}
+.logo{font-weight:800;font-size:24px;letter-spacing:-.5px;margin-bottom:22px}.logo b{color:#d9a02e}
+.ic{width:84px;height:84px;margin:0 auto 18px;border-radius:50%;display:grid;place-items:center;background:rgba(15,157,88,.12);color:var(--g)}
+.ic svg{width:42px;height:42px}.ic.ok{animation:pop .6s cubic-bezier(.3,1.6,.5,1)}.ic.bad{background:rgba(229,72,77,.12);color:#e5484d}
+@keyframes pop{from{transform:scale(.4);opacity:0}}
+.spin{width:40px;height:40px;border-radius:50%;border:4px solid rgba(15,157,88,.2);border-top-color:var(--g);animation:r 1s linear infinite}@keyframes r{to{transform:rotate(1turn)}}
+h1{margin:0 0 8px;font-size:28px;line-height:1.2;letter-spacing:-.02em}
+p{margin:0 0 18px;color:var(--mut)}b.e{color:var(--tx);overflow-wrap:anywhere}
+.btn{display:block;width:100%;font:inherit;font-size:18px;font-weight:600;color:#fff;border:0;border-radius:18px;padding:18px;margin-top:12px;cursor:pointer;text-decoration:none;background:linear-gradient(100deg,#007f5f,#00a37a);box-shadow:0 12px 24px rgba(0,140,100,.3)}
+.btn:disabled{opacity:.55;cursor:not-allowed}.btn.alt{background:none;color:var(--tx);border:2px solid var(--bd);box-shadow:none}
+.link{font:inherit;background:none;border:0;color:var(--mut);cursor:pointer;margin-top:18px;padding:6px;text-decoration:underline}
+.msg{min-height:22px;margin:12px 0 0;font-size:15px;color:#c62828}.msg.info{color:var(--g)}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+<div class="c"><div class="logo" id="logo">Store<b>way</b></div>
+ <div id="load"><div class="ic"><div class="spin"></div></div><h1>One moment…</h1></div>
+ <div id="done" hidden><div class="ic ok"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div><h1>Email verified</h1><p>Thank you. Your account is ready to use.</p><a class="btn" id="go" href="/vendor/stores">Continue to my dashboard</a></div>
+ <div id="fail" hidden><div class="ic bad"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M7 7l10 10M17 7L7 17"/></svg></div><h1>Link did not work</h1><p id="failMsg"></p><a class="btn" href="/verify-email">Get a new link</a></div>
+ <div id="wait" hidden><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3.5 7l8.5 6 8.5-6"/></svg></div>
+  <h1>Check your inbox</h1><p>We sent a verification link to <b class="e" id="who"></b>. Open it to unlock your dashboard.</p>
+  <button class="btn" id="resend">Send the email again</button><button class="btn alt" id="check">I have verified, continue</button>
+  <p class="msg" id="msg" role="status"></p><button class="link" id="bye">Sign out</button></div>
+</div>
+<script src="/_sw/loader.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+const show=id=>['load','done','fail','wait'].forEach(x=>$(x).hidden=x!=id);
+const read=async r=>{let j={};try{j=await r.json()}catch{}return j.data??j};
+const say=(t,info)=>{$('msg').textContent=t;$('msg').className='msg'+(info?' info':'')};
+try{const t=localStorage.getItem('sw-theme')||'system';document.documentElement.dataset.theme=t=='dark'||(t=='system'&&matchMedia('(prefers-color-scheme:dark)').matches)?'dark':'light'}catch{}
+const im=new Image();im.onload=()=>{$('logo').replaceChildren(im);im.alt='Storeway';im.style.height='32px'};im.src='/media/logo.png';
+let token='',timer=0;
+async function me(){
+  const r=await fetch('/api/v1/auth/refresh',{method:'POST',credentials:'same-origin'});
+  if(!r.ok)return null;
+  const s=await read(r);
+  const m=await fetch('/api/v1/auth/me',{headers:{authorization:'Bearer '+s.accessToken},credentials:'same-origin'});
+  if(!m.ok)return null;
+  const u=await read(m);token=s.accessToken;return u;
+}
+function cooldown(n){const b=$('resend');b.disabled=true;clearInterval(timer);const tick=()=>{b.textContent=n>0?'Send again in '+n+'s':'Send the email again';if(n--<=0){clearInterval(timer);b.disabled=false}};tick();timer=setInterval(tick,1000)}
+function proceed(){window.swLoader&&window.swLoader.show();location.assign('/vendor/stores')}
+async function waitPage(){
+  const u=await me();
+  if(!u){location.replace('/login');return}
+  if(u.emailVerified||!u.verificationRequired){show('done');return}
+  $('who').textContent=u.email;show('wait');
+  const poll=setInterval(async()=>{const x=await me().catch(()=>null);if(x&&(x.emailVerified||!x.verificationRequired)){clearInterval(poll);show('done')}},6000);
+  $('resend').onclick=async()=>{say('');$('resend').disabled=true;
+    try{const r=await fetch('/api/v1/auth/resend-verification',{method:'POST',credentials:'same-origin',headers:{authorization:'Bearer '+token}});
+      const j=await read(r);if(r.ok){say('Sent. Check your inbox and spam folder.',1);cooldown(60)}else{say(j.message||'Could not send the email.');$('resend').disabled=false}}
+    catch{say('No connection. Try again.');$('resend').disabled=false}};
+  $('check').onclick=async()=>{say('');$('check').disabled=true;const x=await me().catch(()=>null);$('check').disabled=false;
+    if(x&&(x.emailVerified||!x.verificationRequired))proceed();else say('Not verified yet. Open the link in the email first.')};
+  $('bye').onclick=async()=>{await fetch('/api/v1/auth/logout',{method:'POST',credentials:'same-origin'});location.assign('/login')};
+}
+(async()=>{
+  const t=new URLSearchParams(location.search).get('token');
+  if(!t){return waitPage()}
+  try{
+    const r=await fetch('/api/v1/auth/verify-email',{method:'POST',credentials:'same-origin',headers:{'content-type':'application/json'},body:JSON.stringify({token:t})});
+    if(r.ok){history.replaceState(null,'','/verify-email');show('done')}
+    else{const j=await read(r);$('failMsg').textContent=j.message||'This link is invalid or has expired.';show('fail')}
+  }catch{$('failMsg').textContent='No connection. Reload the page to try again.';show('fail')}
+})();
+$('go').onclick=e=>{e.preventDefault();proceed()};
+</script></html>

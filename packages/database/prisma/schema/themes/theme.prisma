@@ -1,0 +1,49 @@
+// Global catalog: not tenant-scoped. Many stores install the same ThemeVersion.
+model Theme {
+  id          String         @id @default(uuid())
+  slug        String         @unique
+  name        String
+  developerId String?
+  category    String?
+  pricing     String         @default("free") // free | paid
+  priceKobo   Int?
+  status      String         @default("draft") // draft | in_review | published | suspended
+  createdAt   DateTime       @default(now())
+  versions    ThemeVersion[]
+  installs    StoreTheme[]
+}
+
+// Immutable once approved. Stores stay pinned to the version they installed.
+model ThemeVersion {
+  id              String       @id @default(uuid())
+  themeId         String
+  version         String
+  manifest        Json
+  defaultSettings Json         @default("{}")
+  templates       Json         @default("{}") // starter page documents
+  changelog       String?
+  status          String       @default("in_review")
+  publishedAt     DateTime?
+  theme           Theme        @relation(fields: [themeId], references: [id])
+  installs        StoreTheme[]
+
+  @@unique([themeId, version])
+}
+
+// Per-store installation + that store's own customizations. Always scoped by storeId.
+// Enforce "one active theme per store" with a MariaDB generated-column unique index (see constraints.sql).
+model StoreTheme {
+  id             String       @id @default(uuid())
+  storeId        String
+  themeId        String
+  themeVersionId String
+  active         Boolean      @default(false)
+  settings       Json         @default("{}")
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+  store          Store        @relation(fields: [storeId], references: [id], onDelete: Cascade, onUpdate: Restrict)
+  theme          Theme        @relation(fields: [themeId], references: [id])
+  themeVersion   ThemeVersion @relation(fields: [themeVersionId], references: [id])
+
+  @@index([storeId])
+}

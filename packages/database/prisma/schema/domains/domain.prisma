@@ -1,0 +1,21 @@
+// status: pending (ownership not proven) | verified (ours to serve) | active (ownership proven and traffic reaches us)
+// One primary per store (see sql/constraints.sql). hostname is unique across the whole platform.
+model Domain {
+  id                String    @id @default(uuid())
+  storeId           String
+  hostname          String    @unique
+  status            String    @default("pending")
+  verificationToken String
+  isPrimary         Boolean   @default(false)
+  sslReady          Boolean   @default(false)
+  message           String?
+  verifiedAt        DateTime?
+  activeAt          DateTime?
+  lastCheckedAt     DateTime?
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+  store             Store     @relation(fields: [storeId], references: [id], onDelete: Cascade, onUpdate: Restrict)
+
+  @@index([storeId])
+  @@index([status, lastCheckedAt])
+}

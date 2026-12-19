@@ -1,0 +1,89 @@
+// A guest cart. The shopper holds a random token; only its hash is stored.
+model Cart {
+  id        String     @id @default(uuid())
+  storeId   String
+  tokenHash String     @unique
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
+  store     Store      @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  items     CartItem[]
+
+  @@index([storeId, updatedAt])
+}
+
+model CartItem {
+  id        String   @id @default(uuid())
+  cartId    String
+  variantId String
+  quantity  Int
+  createdAt DateTime @default(now())
+  cart      Cart     @relation(fields: [cartId], references: [id], onDelete: Cascade)
+
+  @@unique([cartId, variantId])
+}
+
+// status: pending_payment | confirmed | fulfilled | delivered | cancelled | expired
+// paymentStatus: unpaid | paid.  Amounts are whole minor units (kobo).
+model Order {
+  id              String       @id @default(uuid())
+  storeId         String
+  number          Int
+  status          String       @default("pending_payment")
+  paymentStatus   String       @default("unpaid")
+  paymentMethod   String // cod | bank_transfer
+  currency        String
+  subtotalMinor   Int
+  shippingMinor   Int          @default(0)
+  taxMinor        Int          @default(0)
+  totalMinor      Int
+  email           String
+  phone           String
+  shippingAddress Json
+  note            String?
+  idempotencyKey  String?
+  expiresAt       DateTime?
+  cancelledAt     DateTime?
+  createdAt       DateTime     @default(now())
+  updatedAt       DateTime     @updatedAt
+  store           Store        @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  items           OrderItem[]
+  events          OrderEvent[]
+
+  @@unique([storeId, number])
+  @@unique([storeId, idempotencyKey])
+  @@index([storeId, status, createdAt])
+  @@index([status, expiresAt])
+}
+
+// A copy of what was sold, so later product edits never change an old order.
+model OrderItem {
+  id             String  @id @default(uuid())
+  orderId        String
+  productId      String?
+  variantId      String?
+  title          String
+  variantTitle   String
+  sku            String?
+  imageUrl       String?
+  quantity       Int
+  unitPriceMinor Int
+  lineTotalMinor Int
+  reservationId  String?
+  order          Order   @relation(fields: [orderId], references: [id], onDelete: Cascade)
+
+  @@index([orderId])
+}
+
+// Append-only timeline of what happened to an order and who did it.
+model OrderEvent {
+  id        String   @id @default(uuid())
+  orderId   String
+  storeId   String
+  type      String
+  detail    Json?
+  actorId   String?
+  createdAt DateTime @default(now())
+  order     Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+
+  @@index([orderId, createdAt])
+}
